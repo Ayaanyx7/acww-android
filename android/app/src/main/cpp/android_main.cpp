@@ -16,6 +16,11 @@ extern "C" int timespec_get(struct timespec* ts, int base) {
     return clock_gettime(CLOCK_REALTIME, ts) == 0 ? base : 0;
 }
 
+extern "C" {
+    char* gAndroidCoroArena = nullptr;
+    size_t gAndroidCoroArenaSize = 0;
+}
+
 static int pfd[2];
 static void* log_thread(void*) {
     ssize_t rdsz;
@@ -42,6 +47,11 @@ extern "C" int acww_main(int argc, char** argv);
 
 extern "C" int SDL_main(int argc, char* argv[]) {
     start_log_redirect();
+
+    // Reserve 6 MB inside SDLThread's 8 MB stack so ART JNI stack bounds checks pass during coroutines
+    alignas(16) char coroArena[6 * 1024 * 1024];
+    gAndroidCoroArena = coroArena;
+    gAndroidCoroArenaSize = sizeof(coroArena);
 
     mkdir("/sdcard/ACWW", 0777);
     std::string romPath = "/sdcard/ACWW/game.nds";
