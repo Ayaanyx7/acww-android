@@ -48,9 +48,13 @@ extern "C" int acww_main(int argc, char** argv);
 extern "C" int SDL_main(int argc, char* argv[]) {
     start_log_redirect();
 
-    // Reserve 6 MB inside SDLThread's 8 MB stack so ART JNI stack bounds checks pass during coroutines
-    alignas(16) char coroArena[6 * 1024 * 1024];
-    gAndroidCoroArena = coroArena;
+    // Prevent SDL2 Android HIDAPI USB polling error while keeping normal Bluetooth/USB controllers working
+    SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");
+
+    // volatile prevents Clang from dead-store optimizing away the 6 MB stack reservation inside SDLThread
+    alignas(16) volatile char coroArena[6 * 1024 * 1024];
+    coroArena[0] = 0;
+    gAndroidCoroArena = const_cast<char*>(coroArena);
     gAndroidCoroArenaSize = sizeof(coroArena);
 
     mkdir("/sdcard/ACWW", 0777);
