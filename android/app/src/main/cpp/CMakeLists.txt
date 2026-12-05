@@ -74,4 +74,5 @@ add_library(main SHARED
 target_include_directories(main PRIVATE "${REPO_ROOT}/include" "${REPO_ROOT}/modern/host")
 target_compile_definitions(main PRIVATE HOST HOST_FRONTEND_SDL=1)
 target_compile_options(main PRIVATE -fPIE -O1 -g -ffp-contract=off -fno-omit-frame-pointer)
+target_link_options(main PRIVATE -Wl,--no-fatal-warnings)
 target_link_libraries(main PRIVATE SDL2 SDL2main android log GLESv2)
