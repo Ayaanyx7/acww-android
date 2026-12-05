@@ -1,0 +1,40 @@
+name: Scaffold Android Project
+
+on:
+  workflow_dispatch: # Lets you trigger this manually with a button in the Actions tab
+
+permissions:
+  contents: write # Allows the workflow to commit files back to your repo
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download SDL2 Android Template
+        run: |
+          curl -L https://github.com/libsdl-org/SDL/releases/download/release-2.30.10/SDL2-2.30.10.tar.gz -o sdl2.tar.gz
+          tar -xzf sdl2.tar.gz
+          rm -rf android
+          cp -r SDL2-2.30.10/android-project android
+          # Remove placeholder SDL2 symlink so the build workflow can mount SDL2 cleanly
+          rm -rf android/app/jni/SDL
+          mkdir -p android/app/jni/SDL
+          touch android/app/jni/SDL/.gitkeep
+
+      - name: Configure Gradle for arm64-v8a & CMake
+        run: |
+          # Set package name and restrict ABI to arm64-v8a (64-bit ARM)
+          sed -i 's/org.libsdl.app/com.ayaanyx7.acww/g' android/app/build.gradle
+          sed -i 's/armeabi-v7a/arm64-v8a/g' android/app/build.gradle
+          chmod +x android/gradlew
+
+      - name: Commit Android template to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add android
+          git commit -m "Scaffold SDL2 Android project template"
+          git push
