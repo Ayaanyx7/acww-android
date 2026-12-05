@@ -54,7 +54,7 @@ file(GLOB_RECURSE HOST_UNITS
     "${REPO_ROOT}/modern/host/*.S"
 )
 list(FILTER HOST_UNITS EXCLUDE REGEX ".*/(viewer|tests)/.*")
-list(FILTER HOST_UNITS EXCLUDE REGEX ".*/(melon|melon_platform|wgpu_display|gpu3d_wgpu)\\.(c|cpp)$")
+list(FILTER HOST_UNITS EXCLUDE REGEX ".*/(melon|melon_platform)\\.(c|cpp)$")
 
 list(APPEND HOST_UNITS
     "${REPO_ROOT}/modern/gen/gaps.c"
@@ -71,7 +71,7 @@ add_library(main SHARED
     ${HOST_UNITS}
 )
 
-target_include_directories(main PRIVATE "${REPO_ROOT}/include" "${REPO_ROOT}/modern/host")
+target_include_directories(main PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${REPO_ROOT}/include" "${REPO_ROOT}/modern/host")
 target_compile_definitions(main PRIVATE HOST HOST_FRONTEND_SDL=1)
 target_compile_options(main PRIVATE -fPIC -O1 -g -ffp-contract=off -fno-omit-frame-pointer)
 target_link_options(main PRIVATE -Wl,--no-fatal-warnings)
