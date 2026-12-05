@@ -103,7 +103,17 @@ void *host_coro_prepare(void *stack, size_t size, void (*fn)(void *), void *arg)
 #define host_coro_prepare prepare_raw
 static
 #endif
-void *host_coro_prepare(void *stack, size_t size, void (*fn)(void *), void *arg) {
+void * host_coro_prepare( void * stack, size_t size, void (* fn)( void *), void * arg) {
+#ifdef __ANDROID__
+    extern char * gAndroidCoroArena;
+    extern size_t gAndroidCoroArenaSize;
+    static size_t sArenaUsed = 0;
+    size_t aligned = (size + 15) & ~(size_t)15;
+    if (gAndroidCoroArena && sArenaUsed + aligned <= gAndroidCoroArenaSize) {
+        stack = gAndroidCoroArena + sArenaUsed;
+        sArenaUsed += aligned;
+    }
+#endif
 #if defined(__x86_64__) && defined(_WIN32)
     return prepare_win64(stack, size, fn, arg, host_coro_boot);
 #else
