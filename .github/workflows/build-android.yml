@@ -1,0 +1,42 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Download SDL2 source
+        run: |
+          curl -L https://github.com/libsdl-org/SDL/releases/download/release-2.30.10/SDL2-2.30.10.tar.gz -o sdl2.tar.gz
+          tar -xzf sdl2.tar.gz
+          rm -rf android/app/jni/SDL
+          mv SDL2-2.30.10 android/app/jni/SDL
+
+      - name: Configure Gradle to use CMake
+        run: |
+          sed -i 's|jni/Android.mk|src/main/cpp/CMakeLists.txt|g' android/app/build.gradle
+          sed -i 's|ndkBuild|cmake|g' android/app/build.gradle
+          chmod +x android/gradlew
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: acww-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
