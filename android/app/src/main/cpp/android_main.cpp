@@ -1,5 +1,15 @@
 #include <SDL.h>
+#include <time.h>
 #include <string>
+
+#ifndef TIME_UTC
+#define TIME_UTC 1
+#endif
+
+extern "C" int timespec_get(struct timespec* ts, int base) {
+    if (base != TIME_UTC || !ts) return 0;
+    return clock_gettime(CLOCK_REALTIME, ts) == 0 ? base : 0;
+}
 
 extern "C" int acww_main(int argc, char** argv);
 
